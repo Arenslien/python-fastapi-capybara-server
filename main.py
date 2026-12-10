@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+import os
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from pathlib import Path
 
@@ -16,6 +17,13 @@ def notice():
 @app.get("/images/capybara")    # GET
 def capybara_image():
     return FileResponse("images/capybara.png")
+
+@app.get("/images/{name}")
+def number_image(name: str):
+    if os.path.exists(f"images/image{name}.png"):
+        return FileResponse(f"images/image{name}.png")
+    else:
+        return HTTPException(status_code=404, detail="Image not found")
 
 @app.get("/tables/attendance")
 def attendance_table():
