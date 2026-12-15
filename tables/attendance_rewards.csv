@@ -1,8 +1,8 @@
 day,type,amount
-1,Gold,100
-2,Gold,100
-3,Gem,5
-4,Gold,100
-5,Gold,100
-6,Gem,5
-7,Gem,100
+1,Gem,10
+2,Gem,20
+3,Gold,10000
+4,Gem,30
+5,Gem,40
+6,Gold,20000
+7,Gem,50

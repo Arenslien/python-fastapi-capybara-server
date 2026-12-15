@@ -2,13 +2,18 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from pathlib import Path
+import csv
 
 NOTICE_FILE = Path(__file__).parent / "notice/notice.txt"
 app = FastAPI()                 # 서버 앱 객체
 
+@app.get("/")
+def root():
+    return "안녕"
+
 @app.get("/hello")              # GET /hello 요청이 오면 해당 함수가 응답
-def hello():
-    return {"message": "Hi, Arenslien"}
+def hello(name: str):
+    return {"message": f"Hi, {name}"}
 
 @app.get("/notice", response_class=PlainTextResponse)             # GET /notice 요청에 공지 글을 응답
 def notice():
@@ -28,3 +33,33 @@ def number_image(name: str):
 @app.get("/tables/attendance")
 def attendance_table():
     return FileResponse("tables/attendance_rewards.csv")
+
+@app.get("/tables/attendance_reward")
+def attendance_reward():
+    rewards = []
+    with open("tables/attendance_rewards.csv", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            rewards.append({
+                "day": int(row["day"]),
+                "type": row["type"],
+                "amount": int(row["amount"]),
+            })
+    return { "rewards": rewards }
+
+@app.get("/calculate/add")
+def add(number1: int, number2: int):
+    return { "result": number1 + number2 }
+
+@app.get("/calculate/sub")
+def sub(number1: int, number2: int):
+    return { "result": number1 - number2 }
+
+@app.get("/calculate/mul")
+def mul(number1: int, number2: int):
+    return { "result": number1 * number2 }
+
+@app.get("/calculate/div")
+def div(number1: int, number2: int):
+    if number2 == 0:
+        raise HTTPException(status_code=400, detail="Division by zero")
+    return { "result": number1 / number2 }
