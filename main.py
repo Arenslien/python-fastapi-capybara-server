@@ -79,3 +79,11 @@ def register(body: AccountRequest):
 
     accounts[body.email] = body.password
     return { "result": True }
+
+# POST /auth/login
+@app.post("/auth/login")
+def login(body: AccountRequest):
+    if accounts.get(body.email) != body.password:
+        raise HTTPException(status_code=400, detail="Incorrect email or password")
+
+    return { "email": body.email }
