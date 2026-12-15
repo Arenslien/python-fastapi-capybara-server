@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from pathlib import Path
 import csv
+from pydantic import BaseModel
 
 NOTICE_FILE = Path(__file__).parent / "notice/notice.txt"
 app = FastAPI()                 # 서버 앱 객체
@@ -63,3 +64,18 @@ def div(number1: int, number2: int):
     if number2 == 0:
         raise HTTPException(status_code=400, detail="Division by zero")
     return { "result": number1 / number2 }
+
+class AccountRequest(BaseModel):
+    email: str
+    password: str
+
+accounts = {}
+
+# POST /auth/register 요청이 오면 본문의 계정을 저장한다.
+@app.post("/auth/register")
+def register(body: AccountRequest):
+    if body.email in accounts:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    accounts[body.email] = body.password
+    return { "result": True }
